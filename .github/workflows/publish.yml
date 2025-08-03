@@ -1,0 +1,51 @@
+name: publish
+
+on:
+  release:
+    types:
+      - edited
+      - released
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - id: get_version
+        name: Get version
+        uses: jannemattila/get-version-from-tag@v1
+
+      - uses: actions/checkout@v2
+        with:
+          ref: release
+
+      - uses: Roblox/setup-foreman@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Update Wally Packages
+        run: wally install
+
+      - name: Set DebugMode off
+        run: sed -i "s/DebugMode = true/DebugMode = false/g" src/Loader/init.lua
+
+      - name: Set version
+        run: |
+          VERSION=$(echo "${{ steps.get_version.outputs.version }}")
+          echo $VERSION
+          sed -i "s/DEVELOPMENT/$VERSION/g" src/Loader/init.lua
+
+      - name: Process with darklua
+        run: darklua process src src
+
+      - name: Build MainModule
+        run: rojo build -o module.rbxm module.deploy.project.json
+        
+      - name: Publish MainModule
+        uses: fjogeleit/http-request-action@v1
+        with:
+          url: "${{ secrets.PUBLISH_URL }}/${{ secrets.MODULE_ID }}"
+          method: "POST"
+          contentType: "multipart/form-data"
+          files: '{ "file": "module.rbxm" }'
+          customHeaders: '{ "x-access-token": "${{ secrets.PUBLISH_TOKEN }}" }'
+          timeout: 10000

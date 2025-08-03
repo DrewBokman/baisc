@@ -1,0 +1,53 @@
+{
+  "name": "Template",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "AssetLoader": {
+        "$path": "src/AssetLoader.server.lua"
+      }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "MainModule": {
+        "$path": "src/.Loader",
+        "SourceServer": {
+          "$className": "Folder",
+          "Modules": {
+            "$path": "src/Server/Modules"
+          },
+          "Services": {
+            "$path": "src/Server/Services"
+          },
+          "ServerPackages" : {
+            "$path": "ServerPackages"
+          }
+        },
+        "SourceShared": {
+          "$className": "Folder",
+          "$path": "src/Shared",
+          "Packages" : {
+            "$path": "Packages"
+          }
+        },
+        "SourceClient": {
+          "$className": "Folder",
+          "Controllers": {
+            "$path": "src/Client/Controllers",
+            "antiController": {
+              "$path": "nonProcessFiles/antiController"
+            }
+          },
+          "Modules": {
+            "$path": "src/Client/Modules"
+          }
+        },
+        "Runtime": {
+          "$className": "Folder",
+          "$path": "src/.RuntimeScripts"
+        }
+      }
+    }
+  }
+}
